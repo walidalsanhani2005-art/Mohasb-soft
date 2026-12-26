@@ -1,54 +1,67 @@
 import 'package:flutter/material.dart';
-import 'main.dart';
+import 'app_data.dart';
+import 'debt_page.dart';
 
-class CustomersPage extends StatefulWidget {
-  @override
-  _CustomersPageState createState() => _CustomersPageState();
-}
+void main() => runApp(DaftryApp());
 
-class _CustomersPageState extends State<CustomersPage> {
-  List<Map> customers = [];
-
-  getData() async {
-    final db = await DB.db;
-    final data = await db.rawQuery('SELECT * FROM c');
-    setState(() => customers = data);
-  }
-
-  @override
-  void initState() {
-    getData();
-    super.initState();
-  }
-
+class DaftryApp extends StatelessWidget {
+  const DaftryApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('العملاء'), backgroundColor: Colors.teal),
-      body: customers.isEmpty 
-      ? Center(child: Text('لا يوجد عملاء بعد'))
-      : ListView.builder(
-        itemCount: customers.length,
-        itemBuilder: (context, i) {
-          return Card(
-            child: ListTile(
-              leading: Icon(Icons.person, color: Colors.blue),
-              title: Text(customers[i]['name'] ?? ''),
-              subtitle: Text(customers[i]['phone'] ?? ''),
-              trailing: Text('${customers[i]['debt']} ريال'),
-            ),
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.add),
-        backgroundColor: Colors.teal,
-        onPressed: () async {
-          final db = await DB.db;
-          await db.insert('c', {'name': 'عميل جديد', 'phone': '777000000', 'debt': 0});
-          getData();
-        },
-      ),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: HomePage(),
     );
   }
 }
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: Color(0xFFF6F8FB),
+        appBar: AppBar(
+          title: Text('دفتري'),
+          backgroundColor: Color(0xFF1E4A7A),
+          foregroundColor: Colors.white,
+        ),
+        body: Padding(
+          padding: EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(child: _card('الصندوق', '${AppData.getBalance('1001')} ريال', Icons.account_balance_wallet_outlined, Color(0xFF00C48C))),
+                  SizedBox(width: 12),
+                  Expanded(child: _card('المبيعات', '${AppData.getBalance('4001')} ريال', Icons.shopping_cart_outlined, Color(0xFF2D9CFF))),
+                  SizedBox(width: 12),
+                  Expanded(child: _card('الديون', '${AppData.totalDebts} ريال', Icons.people_outline, Colors.red)),
+                ],
+              ),
+              SizedBox(height: 20),
+              GestureDetector(
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DebtPage())).then((_) => setState(() {})),
+                child: Container(
+                  width: double.infinity,
+                  height: 90,
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                  child: Row(
+                    children: [
+                      CircleAvatar(backgroundColor: Color(0xFFFFE8E8), child: Icon(Icons.book_outlined, color: Colors.red)),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('دفتر الدين', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                            Text('تابع ديون الزب
